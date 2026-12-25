@@ -2,6 +2,28 @@
 
 Full-stack boilerplate: TanStack Start (React 19, Router, Query) on Cloudflare Workers, with D1 + Drizzle, Better Auth (email/password + Google), shadcn/ui (Radix), Tailwind CSS v4, Zustand for shared client state and Motion for animation. Package manager: pnpm.
 
+# Starting a new project from this template
+This repo is a template. Until it is renamed, `wrangler.jsonc` points at the template's own Worker (`tanstack-fast`), D1 database (`d83bd6b6-…`), KV namespace (`2069204d…`) and R2 bucket (`tanstack-faster-images`). While any of those are still there, don't deploy, run `pnpm db:migrate:remote`, or write data through `pnpm dev`: do the setup below first.
+
+When the user asks to set up or rename the project, ask for the project name if they didn't give one (kebab-case, e.g. `acme-shop`), then replace every template name with it:
+
+| Where | Change to |
+| --- | --- |
+| `wrangler.jsonc` `name` | `<project>` |
+| `wrangler.jsonc` D1 `database_name`, `database_id` | `<project>-db` and the id of the new database |
+| `wrangler.jsonc` D1 `binding` (`tanstack_fast_db`) | `DB`; also in `src/db/index.ts` and the two `db:migrate` scripts in `package.json` |
+| `wrangler.jsonc` KV `id` | id of a new `<project>-cache` namespace |
+| `wrangler.jsonc` R2 `bucket_name` | `<project>-assets` |
+| `package.json` `name` | `<project>` |
+| `src/lib/site.ts` | name, title, description, production `url` |
+| `public/manifest.json` | `name`, `short_name` |
+| `src/routes/index.tsx`, `README.md` | headings that say "TanStack Start" |
+
+- No code uses the KV (`CACHE`), R2 (`BUCKET`) or `ratelimits` bindings. Ask the user whether the project needs each one; delete the ones it doesn't instead of creating resources for them.
+- New resources are created with `pnpm exec wrangler d1 create <project>-db`, `pnpm exec wrangler kv namespace create <project>-cache` and `pnpm exec wrangler r2 bucket create <project>-assets`. These create real resources in the user's Cloudflare account and need `wrangler login`: show the user the names and get a yes before running them, then copy the ids they print into `wrangler.jsonc`.
+- Afterwards: `pnpm cf-typegen`, create `.dev.vars` from `.dev.vars.example` with a fresh `BETTER_AUTH_SECRET`, `pnpm db:generate`, then `pnpm db:migrate` (or `pnpm db:migrate:remote` while the D1 binding has `"remote": true`).
+- Finish by checking that nothing still says `tanstack-fast`, `tanstack_fast_db` or `tanstack-faster`, then delete this section.
+
 # Commands
 - Dev server: `pnpm dev` (port 3000)
 - Build: `pnpm build`
