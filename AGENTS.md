@@ -20,9 +20,10 @@ When the user asks to set up or rename the project, ask for the project name if 
 | `src/routes/index.tsx`, `README.md` | headings that say "TanStack Start" |
 
 - No code uses the KV (`CACHE`), R2 (`BUCKET`) or `ratelimits` bindings. Ask the user whether the project needs each one; delete the ones it doesn't instead of creating resources for them.
+- A rate-limit `namespace_id` is shared across the whole Cloudflare account: two Workers with the same id count against the same limit. For each `ratelimits` entry the project keeps, replace the template's `1001`, `1002` and `1003` with ids no other Worker in the account uses, and rename the `CART_*` bindings to what they limit.
 - New resources are created with `pnpm exec wrangler d1 create <project>-db`, `pnpm exec wrangler kv namespace create <project>-cache` and `pnpm exec wrangler r2 bucket create <project>-assets`. These create real resources in the user's Cloudflare account and need `wrangler login`: show the user the names and get a yes before running them, then copy the ids they print into `wrangler.jsonc`.
 - Afterwards: `pnpm cf-typegen`, create `.dev.vars` from `.dev.vars.example` with a fresh `BETTER_AUTH_SECRET`, `pnpm db:generate`, then `pnpm db:migrate` (or `pnpm db:migrate:remote` while the D1 binding has `"remote": true`).
-- Finish by checking that nothing still says `tanstack-fast`, `tanstack_fast_db` or `tanstack-faster`, then delete this section.
+- Finish by searching the project (outside this section) for `tanstack-fast`, `tanstack_fast_db`, `tanstack-faster`, `tanstack-cloudflare`, `d83bd6b6-e112-4640-853b-d8cab86732ba` and `2069204dd71a4931884227dc8724ab3d`. None may remain, and no `ratelimits` entry may still use `1001`, `1002` or `1003`. Then delete this section, and in step 1 of "Getting started" in `README.md` delete the sentence that points to it.
 
 # Commands
 - Dev server: `pnpm dev` (port 3000)
