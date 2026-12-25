@@ -41,7 +41,7 @@ Rules (the import rules are enforced by Biome in `biome.json`):
 
 # State
 - Server data (D1, APIs): TanStack Query. Shareable UI state (filters, tabs, pagination): URL search params validated with Zod. State of one component or form: `useState`.
-- Client-only state shared across distant components (cart, wizard, UI preferences): Zustand, in `features/<name>/store.ts`. `src/features/counter/` is a working example (shown on the home page); copy its pattern, and delete it once the project has a real store.
+- Client-only state shared across distant components (cart, wizard, UI preferences): Zustand, in `features/<name>/store.ts`. `src/features/counter/` is a working example (shown on the home page); copy its pattern. To remove it, delete the folder and the `Counter` import and `<Counter />` element in `src/routes/index.tsx`.
 - A store created with `create()` at module scope is shared by every request in the Worker isolate. Never write per-user data to it during SSR: update it only from event handlers and effects. If the server must render with store data, build the store per request with `createStore` and provide it through React context.
 - With the `persist` middleware, set `skipHydration: true` and call `useStore.persist?.rehydrate()` in an effect, so the first client render matches the server HTML. Keep the `?.`: `persist` is undefined when the browser blocks localStorage.
 

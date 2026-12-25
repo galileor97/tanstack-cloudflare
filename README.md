@@ -11,7 +11,7 @@ A minimal full-stack starter using [TanStack Start](https://tanstack.com/start/l
 - **Tailwind CSS v4** + **shadcn/ui** (Radix primitives)
 - **Biome** for lint/format, **Vitest** for tests
 - **Better Auth** — email/password + Google OAuth, database sessions on D1
-- **Zustand** — shared client-only state, one store per feature in `src/features/<name>/store.ts`; `src/features/counter/` is a small persisted example to copy, then delete
+- **Zustand** — shared client-only state, one store per feature in `src/features/<name>/store.ts`; `src/features/counter/` is a small persisted example rendered on the home page (to remove it, delete the folder and its `<Counter />` usage in `src/routes/index.tsx`)
 
 ## Getting started
 
@@ -111,7 +111,7 @@ src/
       functions.ts       # server functions callable from client code (getSession)
       client.ts          # Better Auth browser client
       schema.ts          # Drizzle tables for this feature
-    counter/             # example Zustand store (store.ts) + component; safe to delete
+    counter/             # example Zustand store (store.ts) + component, used by routes/index.tsx
   components/            # shared components (shadcn/ui in components/ui)
   db/                    # D1 client + schema.ts (re-exports feature schemas)
   lib/                   # shared utils: site config, seo, cn
