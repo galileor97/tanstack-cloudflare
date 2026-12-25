@@ -1,6 +1,6 @@
 # Project
 
-Full-stack boilerplate: TanStack Start (React 19, Router, Query) on Cloudflare Workers, with D1 + Drizzle, Better Auth (email/password + Google), shadcn/ui (Radix) and Tailwind CSS v4. Package manager: pnpm.
+Full-stack boilerplate: TanStack Start (React 19, Router, Query) on Cloudflare Workers, with D1 + Drizzle, Better Auth (email/password + Google), shadcn/ui (Radix), Tailwind CSS v4 and Zustand for shared client state. Package manager: pnpm.
 
 # Commands
 - Dev server: `pnpm dev` (port 3000)
@@ -24,6 +24,7 @@ src/
     server/            # server-only modules (Worker env, D1, secrets, SDK clients)
     functions.ts       # server functions (createServerFn) callable from client code
     client.ts          # browser-side clients (e.g. authClient)
+    store.ts           # Zustand store for this feature's shared client state (optional)
     schema.ts          # Drizzle tables for this feature
   components/          # shared components; components/ui = shadcn (generated)
   db/                  # D1 client (index.ts) + schema.ts re-exporting feature schemas
@@ -37,6 +38,12 @@ Rules (the import rules are enforced by Biome in `biome.json`):
 - Features don't import each other's internals; move shared code to `src/lib/` or `src/components/`.
 - New tables: define them in `features/<name>/schema.ts`, re-export from `src/db/schema.ts` with a relative path (drizzle-kit doesn't resolve `@/`), then `pnpm db:generate`.
 - Access Worker bindings/secrets via `import { env } from "cloudflare:workers"` (server-only).
+
+# State
+- Server data (D1, APIs): TanStack Query. Shareable UI state (filters, tabs, pagination): URL search params validated with Zod. State of one component or form: `useState`.
+- Client-only state shared across distant components (cart, wizard, UI preferences): Zustand, in `features/<name>/store.ts`. `src/features/counter/` is a working example (shown on the home page); copy its pattern, and delete it once the project has a real store.
+- A store created with `create()` at module scope is shared by every request in the Worker isolate. Never write per-user data to it during SSR: update it only from event handlers and effects. If the server must render with store data, build the store per request with `createStore` and provide it through React context.
+- With the `persist` middleware, set `skipHydration: true` and call `useStore.persist?.rehydrate()` in an effect, so the first client render matches the server HTML. Keep the `?.`: `persist` is undefined when the browser blocks localStorage.
 
 # Auth
 - Better Auth config: `src/features/auth/server/auth.ts`, mounted at `src/routes/api/auth/$.ts`.

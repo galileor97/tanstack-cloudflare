@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { buttonVariants } from "@/components/ui/button";
+import { Counter } from "@/features/counter/components/counter";
 
 export const Route = createFileRoute("/")({
 	component: Home,
@@ -18,6 +19,7 @@ function Home() {
 			<Link to="/dashboard" className={buttonVariants()}>
 				Go to dashboard
 			</Link>
+			<Counter />
 		</main>
 	);
 }
