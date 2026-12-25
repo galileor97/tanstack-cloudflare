@@ -7,7 +7,8 @@ interface CounterState {
 	reset: () => void;
 }
 
-// Example Zustand store; delete `src/features/counter/` once you have a real one.
+// Example Zustand store. Once you have a real one, delete `src/features/counter/`
+// and the `<Counter />` usage in `src/routes/index.tsx`.
 //
 // This store lives at module scope, so every request handled by the Worker
 // isolate shares it. Only call the actions from event handlers and effects,
