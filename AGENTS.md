@@ -50,7 +50,8 @@ Rules (the import rules are enforced by Biome in `biome.json`):
 - Hover, focus, colour and size changes: Tailwind `transition-*` utilities.
 - What CSS can't do well (layout animations, gestures, drag, scroll-linked effects, exit animations for your own components): Motion. Import from `motion/react` (`motion`, `AnimatePresence`), not `framer-motion`.
 - Import Motion in the component that animates, not in `src/routes/__root.tsx`, so routes that don't animate don't load it.
-- Wrap animated subtrees in `<MotionConfig reducedMotion="user">` to honour the user's reduced-motion setting.
+- Reduced motion, CSS: the `prefers-reduced-motion` rule at the end of `src/styles.css` cuts every CSS animation and transition (including the shadcn ones) to near-zero. Keep it.
+- Reduced motion, Motion: that CSS rule does not reach Motion's JS animations. Wrap Motion subtrees in `<MotionConfig reducedMotion="user">`.
 - Motion components are server-rendered with their `initial` styles. Don't put `initial={{ opacity: 0 }}` on above-the-fold content: it stays invisible until hydration.
 
 # Auth

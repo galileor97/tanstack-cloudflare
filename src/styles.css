@@ -135,3 +135,17 @@ code {
     @apply bg-background text-foreground;
   }
 }
+
+/* Honour the OS "reduce motion" setting for every CSS animation and transition
+   (shadcn open/close, skeleton pulse). Durations are near-zero rather than
+   `none` so `animationend` still fires and Radix can unmount closed content.
+   Motion's JS animations are not covered: use <MotionConfig reducedMotion="user">. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
