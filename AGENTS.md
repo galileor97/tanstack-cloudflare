@@ -1,6 +1,6 @@
 # Project
 
-Full-stack boilerplate: TanStack Start (React 19, Router, Query) on Cloudflare Workers, with D1 + Drizzle, Better Auth (email/password + Google), shadcn/ui (Radix), Tailwind CSS v4 and Zustand for shared client state. Package manager: pnpm.
+Full-stack boilerplate: TanStack Start (React 19, Router, Query) on Cloudflare Workers, with D1 + Drizzle, Better Auth (email/password + Google), shadcn/ui (Radix), Tailwind CSS v4, Zustand for shared client state and Motion for animation. Package manager: pnpm.
 
 # Commands
 - Dev server: `pnpm dev` (port 3000)
@@ -44,6 +44,14 @@ Rules (the import rules are enforced by Biome in `biome.json`):
 - Client-only state shared across distant components (cart, wizard, UI preferences): Zustand, in `features/<name>/store.ts`. `src/features/counter/` is a working example (shown on the home page); copy its pattern. To remove it, delete the folder and the `Counter` import and `<Counter />` element in `src/routes/index.tsx`.
 - A store created with `create()` at module scope is shared by every request in the Worker isolate. Never write per-user data to it during SSR: update it only from event handlers and effects. If the server must render with store data, build the store per request with `createStore` and provide it through React context.
 - With the `persist` middleware, set `skipHydration: true` and call `useStore.persist?.rehydrate()` in an effect, so the first client render matches the server HTML. Keep the `?.`: `persist` is undefined when the browser blocks localStorage.
+
+# Animation
+- Open/close of shadcn components (dialog, sheet, popover, accordion): `tw-animate-css` classes such as `animate-in` and `fade-in-0`. It is imported in `src/styles.css`; the shadcn components produce no animation without it.
+- Hover, focus, colour and size changes: Tailwind `transition-*` utilities.
+- What CSS can't do well (layout animations, gestures, drag, scroll-linked effects, exit animations for your own components): Motion. Import from `motion/react` (`motion`, `AnimatePresence`), not `framer-motion`.
+- Import Motion in the component that animates, not in `src/routes/__root.tsx`, so routes that don't animate don't load it.
+- Wrap animated subtrees in `<MotionConfig reducedMotion="user">` to honour the user's reduced-motion setting.
+- Motion components are server-rendered with their `initial` styles. Don't put `initial={{ opacity: 0 }}` on above-the-fold content: it stays invisible until hydration.
 
 # Auth
 - Better Auth config: `src/features/auth/server/auth.ts`, mounted at `src/routes/api/auth/$.ts`.

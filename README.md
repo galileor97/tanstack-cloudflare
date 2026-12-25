@@ -12,6 +12,7 @@ A minimal full-stack starter using [TanStack Start](https://tanstack.com/start/l
 - **Biome** for lint/format, **Vitest** for tests
 - **Better Auth** — email/password + Google OAuth, database sessions on D1
 - **Zustand** — shared client-only state, one store per feature in `src/features/<name>/store.ts`; `src/features/counter/` is a small persisted example rendered on the home page (to remove it, delete the folder and its `<Counter />` usage in `src/routes/index.tsx`)
+- **Motion** (formerly Framer Motion) — installed for animations CSS can't express; import from `motion/react` in the component that animates
 
 ## Getting started
 
@@ -61,7 +62,7 @@ Pages are server-rendered, and SEO settings live in one place: **`src/lib/site.t
 
 ## UI
 
-[shadcn/ui](https://ui.shadcn.com/) components (built on [Radix](https://www.radix-ui.com/)) live in `src/components/ui/`: button, input, textarea, label, select, checkbox, radio-group, switch, field, card, dialog, alert-dialog, sheet, dropdown-menu, popover, tooltip, tabs, accordion, table, badge, alert, avatar, separator, skeleton and scroll-area. Toasts use [Sonner](https://sonner.emilkowal.ski/) (`toast()` from `sonner`).
+[shadcn/ui](https://ui.shadcn.com/) components (built on [Radix](https://www.radix-ui.com/)) live in `src/components/ui/`: button, input, textarea, label, select, checkbox, radio-group, switch, field, card, dialog, alert-dialog, sheet, dropdown-menu, popover, tooltip, tabs, accordion, table, badge, alert, avatar, separator, skeleton and scroll-area. Toasts use [Sonner](https://sonner.emilkowal.ski/) (`toast()` from `sonner`). The components' open/close animations come from [tw-animate-css](https://github.com/Wombosvideo/tw-animate-css), imported in `src/styles.css`.
 
 ```bash
 pnpm dlx shadcn@latest add <component>   # add more components
