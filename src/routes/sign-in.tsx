@@ -6,14 +6,22 @@ import { seo } from "@/lib/seo";
 
 // True only for paths that stay on this site. Resolving the value the way a
 // browser does also rejects "//evil.com", "/\evil.com" and "/<tab>/evil.com",
-// which all start with "/" but navigate to another host.
+// which all start with "/" but navigate to another host. A value that names
+// its own host resolves to that host whatever the base, so it can't stay on
+// two different bases.
 function isSameOriginPath(value: string) {
-	const base = "http://same-origin.invalid";
-	try {
-		return value.startsWith("/") && new URL(value, base).origin === base;
-	} catch {
-		return false;
-	}
+	const staysOn = (origin: string) => {
+		try {
+			return new URL(value, origin).origin === origin;
+		} catch {
+			return false;
+		}
+	};
+	return (
+		value.startsWith("/") &&
+		staysOn("http://a.invalid") &&
+		staysOn("http://b.invalid")
+	);
 }
 
 const searchSchema = z.object({

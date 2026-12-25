@@ -41,7 +41,7 @@ Run `pnpm cf-typegen` whenever you change `wrangler.jsonc` or `.dev.vars.example
 - Put pages under `src/routes/_authed/` to require a signed-in user (the layout redirects to `/sign-in`)
 - `getSession()` (`src/features/auth/functions.ts`) reads the session on the server; `authClient` (`src/features/auth/client.ts`) is the browser client
 - Auth endpoints are rate limited in production builds, with counters stored in the D1 `rate_limit` table
-- Email addresses are not verified and there is no password reset yet; add an email provider and Better Auth's `emailVerification` before going live
+- Email addresses are not verified and there is no password reset yet. Before going live, add an email provider and, in `src/features/auth/server/auth.ts`, set `emailVerification.sendVerificationEmail`, `emailAndPassword.requireEmailVerification: true` and `emailAndPassword.sendResetPassword`
 
 ### Google OAuth
 
@@ -156,6 +156,8 @@ Conventions (the import rules are enforced by `pnpm check`; see `biome.json`):
    ```
 
 Security headers are set for every Worker response in `src/server.ts`, and for static files in `public/_headers`.
+
+Workers Logs is enabled in `wrangler.jsonc` and stores an entry for every request, which can include the client IP. Check that this fits your privacy policy and plan limits; lower `head_sampling_rate` or set `invocation_logs` to `false` to store less.
 
 ## AI coding agents
 
