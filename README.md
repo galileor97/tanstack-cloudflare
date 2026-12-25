@@ -16,7 +16,7 @@ A minimal full-stack starter using [TanStack Start](https://tanstack.com/start/l
 
 ## Getting started
 
-1. Rename the Worker and replace the D1 database, KV namespace and R2 bucket in `wrangler.jsonc` with your own (create them with `wrangler d1 create`, `wrangler kv namespace create` and `wrangler r2 bucket create`). The full list of names to change is in [`AGENTS.md`](AGENTS.md) under "Starting a new project from this template"; with an AI coding agent, ask it to "set up this template as a new project called `<name>`".
+1. Rename the Worker and replace the D1 database in `wrangler.jsonc` with your own (`wrangler d1 create`). The KV namespace, R2 bucket and rate-limit bindings are not used by any code: delete the ones you don't need, and replace the rest with your own (`wrangler kv namespace create`, `wrangler r2 bucket create`, and a `namespace_id` for each rate limit that no other Worker in your account uses). The full list of names to change is in [`AGENTS.md`](AGENTS.md) under "Starting a new project from this template"; with an AI coding agent, ask it to "set up this template as a new project called `<name>`".
 2. Set your production URL and site name in `src/lib/site.ts`.
 3. Install, configure secrets and set up the database:
 
