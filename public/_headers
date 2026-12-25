@@ -1,0 +1,4 @@
+# Headers for static files served from this folder (JS, CSS, images).
+# Responses rendered by the Worker get theirs in src/server.ts.
+/*
+  X-Content-Type-Options: nosniff

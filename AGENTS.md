@@ -58,8 +58,17 @@ Rules (the import rules are enforced by Biome in `biome.json`):
 - Better Auth config: `src/features/auth/server/auth.ts`, mounted at `src/routes/api/auth/$.ts`.
 - Read the session with `getSession()` from `@/features/auth/functions` (it strips the session token; never send the token to the client).
 - Protected pages go under `src/routes/_authed/` (redirects to `/sign-in`, `noindex`).
+- `_authed/` only protects pages. Every server function is a public HTTP endpoint: one that reads or writes user data must call `auth.api.getSession()` itself and scope its queries to that user's id.
 - Browser actions (sign in/up/out, social) use `authClient` from `@/features/auth/client`.
 - After adding Better Auth plugins that need tables, update `src/features/auth/schema.ts` (Better Auth CLI: `pnpm dlx auth@latest generate`).
+
+# Security
+- Response headers (CSP `frame-ancestors`, `X-Frame-Options`, HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`) are added in `src/server.ts` to everything the Worker returns. Static files in `/public` get theirs from `public/_headers`. Add or change headers there, not per route.
+- The CSP does not restrict `script-src`, because SSR emits inline scripts. Tightening it needs per-request nonces.
+- Auth rate limiting is on in production builds and counts in the D1 `rate_limit` table (`rateLimit` in `src/features/auth/server/auth.ts`). Keep `storage: "database"`: Better Auth's in-memory default is per isolate and does not work on Workers. The table must be migrated before deploying or auth requests fail.
+- The client IP comes from `cf-connecting-ip`. Don't read `x-forwarded-for`; clients can set it.
+- Redirect targets taken from the URL must pass `isSameOriginPath` (`src/routes/sign-in.tsx`).
+- `src/components/error-boundary.tsx` shows `error.message` only in development. Don't surface raw server errors to users.
 
 # SEO
 - Site-wide settings in `src/lib/site.ts` (name, production `url`, description, OG image).

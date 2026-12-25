@@ -40,6 +40,8 @@ Run `pnpm cf-typegen` whenever you change `wrangler.jsonc` or `.dev.vars.example
 - `/dashboard` — example protected page
 - Put pages under `src/routes/_authed/` to require a signed-in user (the layout redirects to `/sign-in`)
 - `getSession()` (`src/features/auth/functions.ts`) reads the session on the server; `authClient` (`src/features/auth/client.ts`) is the browser client
+- Auth endpoints are rate limited in production builds, with counters stored in the D1 `rate_limit` table
+- Email addresses are not verified and there is no password reset yet; add an email provider and Better Auth's `emailVerification` before going live
 
 ### Google OAuth
 
@@ -146,12 +148,14 @@ Conventions (the import rules are enforced by `pnpm check`; see `biome.json`):
    ```
 
 3. Add `https://<your-domain>/api/auth/callback/google` as a redirect URI in your Google OAuth client.
-4. Apply migrations and deploy:
+4. Apply migrations and deploy. Run `pnpm db:generate` first if the schema changed; sign-in fails if the `rate_limit` table is missing.
 
    ```bash
    pnpm db:migrate:remote
    pnpm deploy
    ```
+
+Security headers are set for every Worker response in `src/server.ts`, and for static files in `public/_headers`.
 
 ## AI coding agents
 

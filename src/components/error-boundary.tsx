@@ -23,16 +23,24 @@ export function ErrorBoundary({ error: rawError, reset }: ErrorBoundaryProps) {
 				</div>
 
 				<div className="space-y-4 p-6">
-					<div>
-						<h2 className="mb-2 text-sm font-semibold text-gray-700">
-							Error Message
-						</h2>
-						<div className="rounded-md bg-gray-50 p-4">
-							<p className="font-mono text-sm text-red-600">
-								{error.message || "Unknown error occurred"}
-							</p>
+					{/* Error messages can carry internals (SQL, file paths), so only
+					    show them in development. */}
+					{isDev ? (
+						<div>
+							<h2 className="mb-2 text-sm font-semibold text-gray-700">
+								Error Message
+							</h2>
+							<div className="rounded-md bg-gray-50 p-4">
+								<p className="font-mono text-sm text-red-600">
+									{error.message || "Unknown error occurred"}
+								</p>
+							</div>
 						</div>
-					</div>
+					) : (
+						<p className="text-sm text-gray-700">
+							An unexpected error occurred. Please try again.
+						</p>
+					)}
 
 					{isDev && error.stack && (
 						<div>

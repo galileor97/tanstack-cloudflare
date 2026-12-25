@@ -18,6 +18,20 @@ export const auth = betterAuth({
 			clientSecret: env.GOOGLE_CLIENT_SECRET,
 		},
 	},
+	rateLimit: {
+		// Better Auth only enables this by default when NODE_ENV is "production",
+		// and Workers don't set NODE_ENV, so turn it on explicitly for builds.
+		enabled: import.meta.env.PROD,
+		// The default in-memory counters are per isolate on Workers. Keep them
+		// in D1 (the `rate_limit` table) so every isolate sees the same count.
+		storage: "database",
+	},
+	advanced: {
+		ipAddress: {
+			// Set by Cloudflare to the real client IP; clients can't override it.
+			ipAddressHeaders: ["cf-connecting-ip"],
+		},
+	},
 	// Must be the last plugin so cookies set by auth.api calls reach the response.
 	plugins: [tanstackStartCookies()],
 });
